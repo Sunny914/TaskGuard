@@ -2,12 +2,6 @@ package dev.taskguard
 
 import androidx.room.*
 import kotlinx.coroutines.flow.Flow
-import com.squareup.moshi.Moshi
-import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
-import okhttp3.OkHttpClient
-import retrofit2.Retrofit
-import retrofit2.converter.moshi.MoshiConverterFactory
-import retrofit2.http.GET
 
 @Dao interface TaskDao {
     @Query("SELECT * FROM Task ORDER BY id DESC") fun observe(): Flow<List<Task>>
@@ -19,12 +13,6 @@ import retrofit2.http.GET
 }
 @Database(entities = [Task::class], version = 1, exportSchema = false)
 abstract class TaskDb : RoomDatabase() { abstract fun tasks(): TaskDao }
-
-data class RemoteTask(val id: Long, val title: String, val completed: Boolean)
-interface TodoApi { @GET("todos") suspend fun todos(): List<RemoteTask> }
-fun api(url: String = "https://jsonplaceholder.typicode.com/", client: OkHttpClient = OkHttpClient()): TodoApi =
-    Retrofit.Builder().baseUrl(url).client(client).addConverterFactory(MoshiConverterFactory.create(
-        Moshi.Builder().addLast(KotlinJsonAdapterFactory()).build())).build().create(TodoApi::class.java)
 
 interface Repository {
     val tasks: Flow<List<Task>>

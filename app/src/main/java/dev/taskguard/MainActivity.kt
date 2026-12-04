@@ -6,7 +6,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.room.Room
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.rememberScrollState
@@ -23,8 +22,8 @@ import androidx.compose.ui.unit.dp
 class MainActivity : ComponentActivity() {
     private val model by viewModels<TaskModel> { viewModelFactory {
         initializer {
-            val db = Room.databaseBuilder(applicationContext, TaskDb::class.java, "tasks.db").build()
-            TaskModel(LocalRepository(db.tasks(), api()), tracker(applicationContext))
+            val app = application as TaskGuardApp
+            TaskModel(app.repository, app.analytics)
         }
     } }
     override fun onCreate(savedInstanceState: Bundle?) {
