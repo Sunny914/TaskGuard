@@ -1,6 +1,7 @@
 package dev.taskguard
 
 import kotlinx.coroutines.runBlocking
+import io.mockk.*
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.*
 import org.junit.*
@@ -21,6 +22,17 @@ class ApiTest {
         server.enqueue(MockResponse().setBody("""[{"id":7,"title":"Review","completed":true}]"""))
         assertEquals(listOf(RemoteTask(7, "Review", true)), service.todos())
         assertEquals("/todos", server.takeRequest().path)
+    }
+    @Test fun repeatedResponseImportsOnlyNewIds() = runBlocking {
+        val body = """[{"id":7,"title":"Review","completed":false}]"""
+        repeat(2) { server.enqueue(MockResponse().setBody(body)) }
+        val dao = mockk<TaskDao>()
+        val expected = listOf(Task(title = "Review", remoteId = 7L))
+        coEvery { dao.importRows(expected) } returnsMany listOf(listOf(1L), listOf(-1L))
+        val repository = LocalRepository(dao, service)
+        assertEquals(1, repository.import())
+        assertEquals(0, repository.import())
+        coVerify(exactly = 2) { dao.importRows(expected) }
     }
     @Test fun emptyArray() = runBlocking {
         server.enqueue(MockResponse().setBody("[]"))

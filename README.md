@@ -2,7 +2,7 @@
 
 A native Android task list built as a QA portfolio for the Primetrace Technologies Software QA Intern role. A short workflow connects UI acceptance criteria to local database checks, deterministic HTTP tests and product analytics.
 
-**Execution status** · 19 of 27 automated tests passed in standalone JVM runs. Eight await the Android toolchain. Debug build, lint, device acceptance and release sign-off are pending.
+**Execution status** · 25 of 28 automated tests passed under Gradle. The debug APK and instrumentation APK built. Lint reported zero errors and one kapt performance advisory. Three instrumented tests await a device. Release sign-off is pending.
 
 ## Application
 
@@ -42,13 +42,13 @@ Inspect app/build/reports and app/build/outputs/androidTest-results. A successfu
 | Suite | Technique | Tests | Cloud result |
 |---|---|---:|---|
 | RulesTest | JUnit 4 boundaries, search, status and totals | 13 | Passed |
-| ApiTest | Retrofit and MockWebServer, including malformed data, HTTP failures and timeout | 6 | Passed |
-| ModelTest | MockK and coroutine test dispatcher, duplicate taps, write failures, analytics payloads | 3 | Pending |
-| RepositoryMockitoTest | Mockito-Kotlin stubs and DAO interaction checks | 2 | Pending |
+| ApiTest | Retrofit and MockWebServer, including malformed data, HTTP failures and timeout | 7 | Passed |
+| ModelTest | MockK and coroutine test dispatcher, duplicate taps, write failures, analytics payloads | 3 | Passed |
+| RepositoryMockitoTest | Mockito-Kotlin stubs and DAO interaction checks | 2 | Passed |
 | RoomTest | AndroidX Test and in-memory Room CRUD, status queries and uniqueness | 2 | Pending |
 | DashboardTest | Compose semantics, editor validation and create-to-delete flow | 1 | Pending |
 
-The cloud machine lacked the Android SDK and a connected device. Standalone JUnit used Kotlin 1.9.22, while the Android project specifies 1.9.24. The CI workflow runs JVM tests, lint and the debug build on GitHub and retains reports and APK. Its first run is pending.
+The build was verified on Linux with JDK 17 and SDK 34. ADB listed no connected devices. The CI workflow runs JVM tests, lint and the debug build on GitHub and retains reports and APK. Its first run is pending.
 
 ## Postman
 

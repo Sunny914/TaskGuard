@@ -21,8 +21,9 @@ class DashboardTest {
         click("Edit")
         ui.onNodeWithTag("description").performTextInput("Reviewed")
         click("Save")
-        ui.onNodeWithText("Reviewed").assertExists()
+        ui.waitUntil(5000) { ui.onAllNodesWithText("Reviewed").fetchSemanticsNodes().isNotEmpty() }
         ui.onNodeWithContentDescription("Completion for $title").performClick()
+        ui.waitUntil(5000) { ui.onAllNodes(isToggleable() and isOn()).fetchSemanticsNodes().isNotEmpty() }
         click("Pending")
         ui.onNodeWithText("Reviewed").assertDoesNotExist()
         click("Completed")

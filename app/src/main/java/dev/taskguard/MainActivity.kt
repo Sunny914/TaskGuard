@@ -43,7 +43,7 @@ class MainActivity : ComponentActivity() {
                 item {
                     Text("TaskGuard", style = MaterialTheme.typography.headlineLarge)
                     Text("${rows.completedCount()} of ${rows.size} completed")
-                    LinearProgressIndicator(progress = if (rows.isEmpty()) 0f else rows.completedCount().toFloat()/rows.size,
+                    LinearProgressIndicator(progress = { if (rows.isEmpty()) 0f else rows.completedCount().toFloat()/rows.size },
                         modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp))
                     Row {
                         Button({ model.edit() }, enabled = !ui.busy) { Text("Create task") }
