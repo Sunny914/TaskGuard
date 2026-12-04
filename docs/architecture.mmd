@@ -1,0 +1,7 @@
+flowchart LR
+    UI[Compose Material 3] --> VM[TaskModel / StateFlow]
+    VM --> R[Repository]
+    R --> DB[(Room)]
+    R --> API[Retrofit / OkHttp / JSONPlaceholder]
+    VM --> A[AnalyticsTracker]
+    A --> SDK[Amplitude SDK or no-op]

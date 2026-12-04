@@ -10,15 +10,9 @@ Create and edit tasks with a title, description and priority. Complete or reopen
 
 ## Design
 
-```mermaid
-flowchart LR
-    UI[Compose Material 3] --> VM[TaskModel / StateFlow]
-    VM --> R[Repository]
-    R --> DB[(Room)]
-    R --> API[Retrofit / OkHttp / JSONPlaceholder]
-    VM --> A[AnalyticsTracker]
-    A --> SDK[Amplitude SDK or no-op]
-```
+![TaskGuard architecture. Compose connects to the ViewModel, which uses the repository for Room storage and REST imports, and AnalyticsTracker for optional Amplitude events.](docs/architecture.png)
+
+[Mermaid source](docs/architecture.mmd)
 
 Kotlin, coroutines, manual constructor injection, Gradle Kotlin DSL. Minimum API 26, compile and target API 34. Saved editor fields and a retained ViewModel support rotation.
 
