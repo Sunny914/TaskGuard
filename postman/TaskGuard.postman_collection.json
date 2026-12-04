@@ -1,0 +1,185 @@
+{
+  "info": {
+    "name": "TaskGuard • JSONPlaceholder",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "POST, PUT, PATCH and DELETE simulate writes. Each request uses independent fixtures."
+  },
+  "item": [
+    {
+      "name": "List tasks",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/todos"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "const schema = {type:\"object\", required:[\"id\",\"userId\",\"title\",\"completed\"], properties:{id:{type:\"integer\"},userId:{type:\"integer\"},title:{type:\"string\"},completed:{type:\"boolean\"}}};\npm.test(\"Task schema\", () => pm.response.to.have.jsonSchema({type:\"array\", minItems:1, items:schema}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read task",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/todos/1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "const schema = {type:\"object\", required:[\"id\",\"userId\",\"title\",\"completed\"], properties:{id:{type:\"integer\"},userId:{type:\"integer\"},title:{type:\"string\"},completed:{type:\"boolean\"}}};\npm.test(\"Task schema\", () => pm.response.to.have.jsonSchema(schema));",
+              "pm.test(\"Requested ID\", () => pm.expect(data.id).to.equal(1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing task",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/todos/999999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => pm.response.to.have.status(404));",
+              "const data = pm.response.json();",
+              "pm.test(\"Empty object\", () => pm.expect(data).to.deep.equal({}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create sample",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/todos",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Review\",\"completed\":false,\"userId\":1}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => pm.response.to.have.status(201));",
+              "const data = pm.response.json();",
+              "const schema = {type:\"object\", required:[\"id\",\"userId\",\"title\",\"completed\"], properties:{id:{type:\"integer\"},userId:{type:\"integer\"},title:{type:\"string\"},completed:{type:\"boolean\"}}};\npm.test(\"Task schema\", () => pm.response.to.have.jsonSchema(schema));",
+              "pm.test(\"Write echoed\", () => pm.expect(data).to.include({title:\"Review\", completed:false,userId:1}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Replace sample",
+      "request": {
+        "method": "PUT",
+        "url": "{{base_url}}/todos/1",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Review\",\"completed\":false,\"userId\":1}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "const schema = {type:\"object\", required:[\"id\",\"userId\",\"title\",\"completed\"], properties:{id:{type:\"integer\"},userId:{type:\"integer\"},title:{type:\"string\"},completed:{type:\"boolean\"}}};\npm.test(\"Task schema\", () => pm.response.to.have.jsonSchema(schema));",
+              "pm.test(\"Requested ID\", () => pm.expect(data.id).to.equal(1));",
+              "pm.test(\"Write echoed\", () => pm.expect(data).to.include({title:\"Review\", completed:false,userId:1}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Complete sample",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base_url}}/todos/1",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"completed\":true}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "const schema = {type:\"object\", required:[\"id\",\"userId\",\"title\",\"completed\"], properties:{id:{type:\"integer\"},userId:{type:\"integer\"},title:{type:\"string\"},completed:{type:\"boolean\"}}};\npm.test(\"Task schema\", () => pm.response.to.have.jsonSchema(schema));",
+              "pm.test(\"Requested ID\", () => pm.expect(data.id).to.equal(1));",
+              "pm.test(\"Patch echoed\", () => pm.expect(data.completed).to.equal(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete sample",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base_url}}/todos/1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "pm.test(\"Empty object\", () => pm.expect(data).to.deep.equal({}));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
