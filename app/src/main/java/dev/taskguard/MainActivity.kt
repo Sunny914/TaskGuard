@@ -54,7 +54,11 @@ class MainActivity : ComponentActivity() {
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         Filter.values().forEach { FilterChip(ui.filter == it, { model.filter(it) }, { Text(it.name) }) }
                     }
-                    if (ui.rows == null || ui.busy) LinearProgressIndicator()
+                    if ((ui.rows == null && !ui.storageError) || ui.busy) LinearProgressIndicator()
+                    if (ui.storageError) {
+                        Text("Unable to load tasks. Previously loaded tasks may be out of date.")
+                        TextButton(model::retryStorage) { Text("Retry loading tasks") }
+                    }
                     if (ui.message.isNotBlank()) Text(ui.message)
                     if (ui.rows != null && rows.visible(ui.filter, ui.search).isEmpty())
                         Text(if (rows.isEmpty()) "Your task list is empty" else "No matching tasks")

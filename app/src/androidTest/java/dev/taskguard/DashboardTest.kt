@@ -6,7 +6,21 @@ import org.junit.Rule
 import org.junit.Test
 
 class DashboardTest {
-    @get:Rule val ui = createAndroidComposeRule<MainActivity>()
+    @get:Rule val ui = androidx.compose.ui.test.junit4.createComposeRule()
+    private lateinit var db: TaskDb
+    private val models = androidx.lifecycle.ViewModelStore()
+    @org.junit.Before fun setUp() {
+        db = androidx.room.Room.inMemoryDatabaseBuilder(
+            androidx.test.core.app.ApplicationProvider.getApplicationContext(), TaskDb::class.java
+        ).build()
+        val model = TaskModel(LocalRepository(db.tasks(), api()), silent)
+        models.put("dashboard", model)
+        ui.setContent { DashboardScreen(model) }
+    }
+    @org.junit.After fun tearDown() {
+        ui.runOnUiThread { models.clear() }
+        db.close()
+    }
     @Test fun validateCreateEditCompleteFilterDelete() {
         val title = "Review " + System.nanoTime()
         fun click(label: String) = ui.onNodeWithText(label).performClick()

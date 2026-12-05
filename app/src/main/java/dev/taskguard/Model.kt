@@ -12,13 +12,32 @@ fun interface AnalyticsTracker { fun track(name: String, props: Map<String, Any>
 val silent = AnalyticsTracker { _, _ -> }
 data class Dashboard(val rows: List<Task>? = null, val filter: Filter = Filter.All,
     val search: String = "", val editor: Task? = null, val deletion: Task? = null,
-    val busy: Boolean = false, val message: String = "", val retry: Boolean = false)
+    val busy: Boolean = false, val message: String = "", val retry: Boolean = false,
+    val storageError: Boolean = false)
 
 class TaskModel(private val repo: Repository, private val analytics: AnalyticsTracker) : ViewModel() {
     private val state = MutableStateFlow(Dashboard())
     val ui = state.asStateFlow()
-    init { viewModelScope.launch { repo.tasks.collect { rows -> state.update { it.copy(rows = rows) } } } }
-    fun event(name: String, vararg pairs: Pair<String, Any>) { analytics.track(name, mapOf(*pairs)) }
+    private var observation: Job? = null
+    init { retryStorage() }
+    fun retryStorage() {
+        observation?.cancel()
+        observation = viewModelScope.launch {
+            try {
+                repo.tasks.collect { rows ->
+                    state.update { it.copy(rows = rows, storageError = false) }
+                }
+            } catch (e: CancellationException) { throw e }
+            catch (e: Exception) {
+                state.update { it.copy(storageError = true) }
+            }
+        }
+    }
+    fun event(name: String, vararg pairs: Pair<String, Any>) {
+        try { analytics.track(name, mapOf(*pairs)) }
+        catch (e: CancellationException) { throw e }
+        catch (_: Exception) { /* Analytics delivery must not fail a business operation. */ }
+    }
     fun search(value: String) { state.update { it.copy(search = value) } }
     fun filter(value: Filter) {
         if (ui.value.filter == value) return
