@@ -8,7 +8,9 @@
 - [ ] Review the [defect register](bug-reports.md) and confirm API 34 as the instrumentation target.
 - [ ] Run the Postman collection against JSONPlaceholder and retain the results.
 - [ ] Verify events and the funnel in a dedicated Amplitude QA project.
-- [ ] Move the QA Amplitude property to user-level Gradle configuration and verify no key will be staged.
+- [x] Verify the Amplitude key is in user-level Gradle properties and absent from project Gradle properties.
+- [x] Verify SDK upload acceptance on the keyed API 34 QA build.
+- [ ] Prepare a distribution APK with QA analytics credentials excluded.
 - [ ] Review captures and approve release.
 - [ ] Attach the approved APK to a GitHub Release.
 
