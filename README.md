@@ -3,20 +3,45 @@
 <p align="center"><strong>A native Android task manager and software QA portfolio project</strong></p>
 <p align="center"><code>Kotlin</code> · <code>Jetpack Compose</code> · <code>Room</code> · <code>Retrofit</code> · <code>Amplitude</code></p>
 
-<p align="center">
-  <img src="screenshots/api34-dashboard.png" alt="TaskGuard dashboard on API 34 with sample tasks, completion progress, search, and status filters" width="260">
-  <br><sub>TaskGuard running on an Android 14 emulator</sub>
-</p>
-
 ## What it does
 
 - **Manage tasks** with priorities, title search, status filters, completion counts, and confirmation before deletion.
 - **Save locally** with Room and keep the dashboard current through StateFlow. Input validation, duplicate-save protection, and database retry cover common failure paths.
 - **Import sample tasks** from JSONPlaceholder with deduplication by remote ID and retry after a failed request.
 
-## How it’s built
+## App architecture
 
-**Compose → ViewModel / StateFlow → Repository → Room and REST.** The repository keeps task changes local and uses Retrofit, OkHttp, and Moshi for sample imports. An optional Amplitude adapter records product events independently of task operations.
+```mermaid
+flowchart TD
+    UI["Compose dashboard and task editor"] -->|User actions| VM["TaskModel ViewModel"]
+    VM -->|Dashboard StateFlow| UI
+    VM -->|Task commands and observation| Repo["LocalRepository"]
+    Repo --> DAO["Room TaskDao"]
+    DAO --> DB[("SQLite tasks.db")]
+    Repo -->|Fetch sample tasks| API["Retrofit / OkHttp / Moshi"]
+    API --> Remote["JSONPlaceholder GET /todos"]
+    VM -->|Product events| Tracker["AnalyticsTracker"]
+    Tracker --> Amp["Amplitude SDK or no-op"]
+```
+
+The repository stores task changes in Room. The REST client supplies sample tasks, and the analytics adapter handles telemetry separately from task operations.
+
+## Testing architecture
+
+```mermaid
+flowchart TD
+    QA["TaskGuard verification"] --> JVM["JVM tests"]
+    QA --> Device["Android instrumentation on API 34"]
+    QA --> Manual["Manual and external checks"]
+    QA --> CI["GitHub Actions"]
+    JVM --> Rules["Validation, ViewModel, repository, and failure recovery"]
+    JVM --> HTTP["MockWebServer: API responses and timeouts"]
+    Device --> Room["RoomTest: CRUD and uniqueness"]
+    Device --> Compose["DashboardTest: task flow with isolated Room data"]
+    Manual --> Acceptance["Acceptance scenarios and SQL integrity"]
+    Manual --> External["Postman collection and Amplitude review"]
+    CI --> Checks["JVM tests, lint, and debug APK build"]
+```
 
 ## Quality evidence
 

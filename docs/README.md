@@ -10,6 +10,12 @@ TaskGuard is a native Android task list and a QA portfolio project. It combines 
 | [Build, CI, and release](build-ci-and-release.md) | Windows setup, Gradle commands, artifact locations, CI, safe publication, and outstanding release gates |
 | [Repository map](project-layout.md) | Where source, tests, QA records, Postman files, and CI live |
 
+## App screenshot
+
+<img src="../screenshots/api34-dashboard.png" alt="TaskGuard dashboard on API 34 with sample tasks, completion progress, search, and status filters" width="260">
+
+TaskGuard running on an Android 14 emulator. See the [screenshot evidence](../screenshots/README.md) for capture context.
+
 ## Project stages
 
 | Stage | Work and evidence |
